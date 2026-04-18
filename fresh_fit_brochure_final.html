@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fresh & Fit Corner — Folleto Digital</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #181818;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  .viewer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 18px 18px;
+    background: #242424;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  }
+
+  .viewer-label {
+    color: #555;
+    font-size: 10.5px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+
+  .book {
+    width: 900px;
+    height: 520px;
+    position: relative;
+    border-radius: 4px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.55);
+    overflow: hidden;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.28s ease;
+  }
+  .page.active { display: flex; opacity: 1; }
+
+  /* ─── PAGE 0: COVER ─── */
+  .p-cover {
+    background: linear-gradient(140deg, #1d9160 0%, #0b4830 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 36px 48px;
+    gap: 0;
+  }
+  .cover-icon {
+    width: 82px; height: 82px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.26);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+    margin-bottom: 16px;
+  }
+  .cover-name {
+    color: #fff;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .cover-tagline {
+    color: #7de3a8;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .cover-tags {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .cover-tag {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.88);
+    font-size: 11px;
+    padding: 5px 14px;
+    border-radius: 30px;
+  }
+  .cover-hint {
+    color: rgba(255,255,255,0.22);
+    font-size: 11px;
+    margin-bottom: 20px;
+  }
+  .cover-course-box {
+    background: rgba(0,0,0,0.22);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 10px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .cover-course-line {
+    color: rgba(255,255,255,0.55);
+    font-size: 10px;
+    letter-spacing: 0.5px;
+  }
+  .cover-course-line span {
+    color: rgba(255,255,255,0.85);
+    font-weight: 600;
+  }
+
+  /* ─── PAGE 1: MENU ─── */
+  .p-menu {
+    background: #fff;
+    flex-direction: column;
+  }
+  .menu-header {
+    background: #0f5c39;
+    padding: 13px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .menu-header-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .menu-header-pg {
+    color: rgba(255,255,255,0.38);
+    font-size: 11px;
+  }
+  .menu-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 1px;
+    background: #cce8d4;
+  }
+  .mc {
+    background: #fff;
+    padding: 16px 15px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .mc-top { display: flex; align-items: center; justify-content: space-between; }
+  .mc-icon { font-size: 22px; line-height: 1; }
+  .mc-price {
+    background: #0f5c39;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 30px;
+  }
+  .mc-name { color: #0a3d26; font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+  .mc-desc { color: #4a8060; font-size: 11px; line-height: 1.5; }
+  .mc-note {
+    color: #2e9459;
+    font-size: 10px;
+    font-style: italic;
+    padding-top: 5px;
+    border-top: 1px dashed #c0e8cc;
+    margin-top: 2px;
+  }
+
+  /* ─── PAGE 2: WHY US ─── */
+  .p-why {
+    background: #f4fcf6;
+    flex-direction: row;
+  }
+  .why-left {
+    background: linear-gradient(160deg, #1a7f50 0%, #0b4830 100%);
+    width: 340px;
+    flex-shrink: 0;
+    padding: 44px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .wl-sup { color: #7de3a8; font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; }
+  .wl-head { color: #fff; font-size: 24px; font-weight: 800; line-height: 1.2; }
+  .wl-body { color: rgba(255,255,255,0.68); font-size: 11.5px; line-height: 1.7; }
+  .wl-grammar {
+    background: rgba(0,0,0,0.2);
+    border-left: 2px solid #7de3a8;
+    border-radius: 0 6px 6px 0;
+    padding: 8px 12px;
+    margin-top: 4px;
+  }
+  .wl-grammar p { color: rgba(255,255,255,0.7); font-size: 10px; line-height: 1.65; font-style: italic; }
+  .why-right {
+    flex: 1;
+    padding: 44px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+  .wr-row { display: flex; align-items: flex-start; gap: 13px; }
+  .wr-icon {
+    width: 36px; height: 36px;
+    background: #e6f9ee;
+    border-radius: 9px;
+    border: 1px solid #b4e8c6;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .wr-title { color: #0a3d26; font-size: 12.5px; font-weight: 700; margin-bottom: 3px; }
+  .wr-sub { color: #3a7558; font-size: 11px; line-height: 1.5; }
+
+  /* ─── PAGE 3: TEAM / BACK ─── */
+  .p-team {
+    background: #0a3d26;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0;
+    padding: 40px 48px;
+  }
+  .team-brand { color: #fff; font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .team-slogan { color: #7de3a8; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 24px; }
+  .team-divider { width: 48px; border-top: 1px solid rgba(255,255,255,0.12); margin: 0 auto 24px; }
+  .team-label { color: rgba(255,255,255,0.4); font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+  .team-members {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .team-member {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 9px 16px;
+    text-align: left;
+  }
+  .tm-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(93,211,138,0.18);
+    border: 1px solid rgba(93,211,138,0.3);
+    display: flex; align-items: center; justify-content: center;
+    color: #7de3a8;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .tm-name { color: #fff; font-size: 12px; font-weight: 600; }
+  .team-course-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 12px 20px;
+    width: 100%;
+    max-width: 380px;
+  }
+  .tc-row { color: rgba(255,255,255,0.45); font-size: 10px; line-height: 1.9; }
+  .tc-row span { color: rgba(255,255,255,0.8); font-weight: 600; }
+
+  /* ─── NAV ─── */
+  .nav { display: flex; align-items: center; gap: 16px; }
+  .nav-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #fff;
+    border-radius: 8px;
+    padding: 7px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,0.16); }
+  .nav-btn:disabled { opacity: 0.25; cursor: default; }
+  .dots { display: flex; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.18); cursor: pointer; transition: background 0.2s; }
+  .dot.on { background: #5dd38a; }
+  .pg-num { color: #555; font-size: 12px; min-width: 44px; text-align: center; }
+
+  .book::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to right, rgba(0,0,0,0.07) 0px, transparent 6px),
+      linear-gradient(to left,  rgba(0,0,0,0.07) 0px, transparent 6px);
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="viewer">
+  <div class="viewer-label">Healthy Campus Food Fair · English IV · Fresh &amp; Fit Corner</div>
+
+  <div class="book">
+
+    <!-- PAGE 0: COVER -->
+    <div class="page p-cover active" id="pg0">
+      <div class="cover-icon">🌿</div>
+      <div class="cover-name">Fresh &amp; Fit<br>Corner</div>
+      <div class="cover-tagline">Eat light · Feel great · Stay healthy</div>
+      <div class="cover-tags">
+        <span class="cover-tag">🍓 Fresh ingredients</span>
+        <span class="cover-tag">🥗 No added sugar</span>
+        <span class="cover-tag">🍰 Healthy desserts</span>
+        <span class="cover-tag">💚 Student-friendly</span>
+      </div>
+      <div class="cover-hint">← Use arrows to navigate the brochure →</div>
+      <div class="cover-course-box">
+        <div class="cover-course-line">Course: <span>English IV — Business Administration</span></div>
+        <div class="cover-course-line">Professor: <span>Mg. Jhon Jairo Sánchez Cuello</span></div>
+        <div class="cover-course-line">Project: <span>Healthy Campus Food Fair</span></div>
+      </div>
+    </div>
+
+    <!-- PAGE 1: MENU -->
+    <div class="page p-menu" id="pg1">
+      <div class="menu-header">
+        <span class="menu-header-title">🍽️ Our Menu</span>
+        <span class="menu-header-pg">Page 02 of 04</span>
+      </div>
+      <div class="menu-grid">
+        <div class="mc">
+          <div class="mc-top"><span class="mc-icon">🥗</span><span class="mc-price">$20.000</span></div>
+          <div class="mc-name">Green Power Salad</div>
+          <div class="mc-desc">A mix of lettuce, spinach, cucumber &amp; avocado.</div>
+          <div class="mc-note">There are many green vegetables and there is little fat.</div>
+        </div>
+        <div class="mc">
+          <div class="mc-top"><span class="mc-icon">🍓</span><span class="mc-price">$15.000</span></div>
+          <div class="mc-name">Fruit Yogurt Parfait</div>
+          <div class="mc-desc">Layers of yogurt, strawberries and granola.</div>
+          <div class="mc-note">There is some yogurt and there are many fresh fruits.</div>
+        </div>
+        <div class="mc">
+          <div class="mc-top"><span class="mc-icon">🥙</span><span class="mc-price">$22.000</span></div>
+          <div class="mc-name">Protein Salad</div>
+          <div class="mc-desc">Fresh vegetables with grilled chicken or tuna.</div>
+          <div class="mc-note">There is a lot of protein and there are many vegetables.</div>
+        </div>
+        <div class="mc">
+          <div class="mc-top"><span class="mc-icon">🍰</span><span class="mc-price">$18.000</span></div>
+          <div class="mc-name">Diet Chocolate Cake</div>
+          <div class="mc-desc">A low-sugar chocolate cake, guilt-free treat.</div>
+          <div class="mc-note">There is little sugar and there are no artificial colors.</div>
+        </div>
+        <div class="mc">
+          <div class="mc-top"><span class="mc-icon">🍮</span><span class="mc-price">$8.000</span></div>
+          <div class="mc-name">Sugar-Free Gelatin</div>
+          <div class="mc-desc">A light and refreshing dessert option.</div>
+          <div class="mc-note">There is no sugar and there are very few calories.</div>
+        </div>
+        <div class="mc">
+          <div class="mc-top"><span class="mc-icon">🥤</span><span class="mc-price">$20.500</span></div>
+          <div class="mc-name">Detox Juice</div>
+          <div class="mc-desc">Natural drink with pineapple, cucumber &amp; mint.</div>
+          <div class="mc-note">There is no added sugar and there is some natural juice.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: WHY US -->
+    <div class="page p-why" id="pg2">
+      <div class="why-left">
+        <div class="wl-sup">Why choose us?</div>
+        <div class="wl-head">Real food<br>for real<br>students</div>
+        <div class="wl-body">Every item is made fresh daily, with natural ingredients and no artificial colors or flavors.</div>
+        <div class="wl-grammar">
+          <p>
+            ✔ There is little sugar 🍃<br>
+            ✔ There are many fresh ingredients 🥬<br>
+            ✔ We do not have much fat<br>
+            ✔ There are healthy desserts 🍰<br>
+            ✔ We have many options for students
+          </p>
+        </div>
+      </div>
+      <div class="why-right">
+        <div class="wr-row">
+          <div class="wr-icon">🌿</div>
+          <div><div class="wr-title">Little sugar in every item</div><div class="wr-sub">Low in sugar, big on natural flavor — perfect for a healthy diet</div></div>
+        </div>
+        <div class="wr-row">
+          <div class="wr-icon">🥬</div>
+          <div><div class="wr-title">Many fresh ingredients daily</div><div class="wr-sub">Prepared fresh every morning — never processed, always natural</div></div>
+        </div>
+        <div class="wr-row">
+          <div class="wr-icon">🏋️</div>
+          <div><div class="wr-title">A lot of protein available</div><div class="wr-sub">Fuels your energy for a full and productive day at university</div></div>
+        </div>
+        <div class="wr-row">
+          <div class="wr-icon">🍰</div>
+          <div><div class="wr-title">Healthy desserts on the menu</div><div class="wr-sub">Sweet treats with very few calories — yes, they really exist!</div></div>
+        </div>
+        <div class="wr-row">
+          <div class="wr-icon">💚</div>
+          <div><div class="wr-title">No much fat in our food</div><div class="wr-sub">Perfect for students who want to eat light and feel good every day</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: TEAM -->
+    <div class="page p-team" id="pg3">
+      <div class="team-brand">Fresh &amp; Fit Corner</div>
+      <div class="team-slogan">Eat light · Feel great · Stay healthy</div>
+      <div class="team-divider"></div>
+      <div class="team-label">Our team</div>
+      <div class="team-members">
+        <div class="team-member">
+          <div class="tm-avatar">JC</div>
+          <div class="tm-name">Juan Camilo Diaz Blandón</div>
+        </div>
+        <div class="team-member">
+          <div class="tm-avatar">DP</div>
+          <div class="tm-name">Dora Patricia Galarcio Quintero</div>
+        </div>
+        <div class="team-member">
+          <div class="tm-avatar">MA</div>
+          <div class="tm-name">Maria Alejandra Castrillón Correa ⭐</div>
+        </div>
+      </div>
+      <div class="team-course-box">
+        <div class="tc-row">Course: <span>English IV — Business Administration</span></div>
+        <div class="tc-row">Professor: <span>Mg. Jhon Jairo Sánchez Cuello</span></div>
+        <div class="tc-row">Project: <span>Healthy Campus Food Fair</span></div>
+        <div class="tc-row">Activity: <span>Brochure Design — Food Stand</span></div>
+      </div>
+    </div>
+
+  </div><!-- end .book -->
+
+  <div class="nav">
+    <button class="nav-btn" id="prev" onclick="go(-1)" disabled>← Prev</button>
+    <div class="dots" id="dots"></div>
+    <span class="pg-num" id="pgnum">1 / 4</span>
+    <button class="nav-btn" id="nxt" onclick="go(1)">Next →</button>
+  </div>
+</div>
+
+<script>
+  var cur = 0, total = 4, busy = false;
+  var dotsEl = document.getElementById('dots');
+  for (var i = 0; i < total; i++) {
+    var d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    (function(x){ d.onclick = function(){ jump(x); }; })(i);
+    dotsEl.appendChild(d);
+  }
+  function ui() {
+    document.getElementById('prev').disabled = cur === 0;
+    document.getElementById('nxt').disabled = cur === total - 1;
+    document.getElementById('pgnum').textContent = (cur + 1) + ' / ' + total;
+    dotsEl.querySelectorAll('.dot').forEach(function(d, i) {
+      d.className = 'dot' + (i === cur ? ' on' : '');
+    });
+  }
+  function go(d) { jump(cur + d); }
+  function jump(idx) {
+    if (busy || idx < 0 || idx >= total || idx === cur) return;
+    busy = true;
+    var old = document.getElementById('pg' + cur);
+    var nw  = document.getElementById('pg' + idx);
+    cur = idx; ui();
+    old.style.transition = 'opacity 0.25s';
+    old.style.opacity = '0';
+    setTimeout(function() {
+      old.classList.remove('active');
+      old.style.opacity = '';
+      old.style.transition = '';
+      nw.classList.add('active');
+      nw.style.opacity = '0';
+      nw.style.transition = 'opacity 0.25s';
+      requestAnimationFrame(function() {
+        nw.style.opacity = '1';
+        setTimeout(function() {
+          nw.style.opacity = '';
+          nw.style.transition = '';
+          busy = false;
+        }, 260);
+      });
+    }, 260);
+  }
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight') go(1);
+    if (e.key === 'ArrowLeft')  go(-1);
+  });
+</script>
+</body>
+</html>
